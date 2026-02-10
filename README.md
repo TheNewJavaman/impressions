@@ -7,20 +7,21 @@ The pipeline computes a structure tensor for edge orientation, applies an anisot
 ## Usage
 
 ```bash
-./render.sh <input> [output.png] [--strength 0.0-1.0]
+impressions <input> [output.png] [--strength 0.0-1.0]
 ```
 
 `--strength` blends between the original image (0.0) and the full effect (1.0, default).
 
 ## Setup
 
-Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/). Dependencies are installed automatically on first run.
+Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv sync
+# Install system-wide (editable — changes to shader.frag take effect immediately)
+uv tool install -e .
 ```
 
-An NVIDIA GPU is recommended. `render.sh` sets PRIME offload environment variables for hybrid laptop configurations (integrated + discrete GPU).
+On hybrid GPU laptops, the renderer automatically selects the most capable GPU (prefers discrete NVIDIA/AMD over integrated Intel) via EGL device enumeration.
 
 ## License
 

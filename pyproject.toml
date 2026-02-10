@@ -8,3 +8,6 @@ dependencies = [
     "moderngl>=5.12.0",
     "pillow>=12.1.0",
 ]
+
+[project.scripts]
+impressions = "render:main"

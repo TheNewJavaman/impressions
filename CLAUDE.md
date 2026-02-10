@@ -4,17 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Project Does
 
-Impressionist painting filter: takes a photo, outputs an oil-painting-style image using GPU shaders. Uses a Python + ModernGL headless renderer with a 3-pass GLSL pipeline.
+Impressionist painting filter: takes a photo, outputs an oil-painting-style image using GPU shaders. Python + ModernGL headless renderer with a 3-pass GLSL pipeline.
 
 ## Commands
 
 ```bash
-./render.sh <image> [output.png] [--strength 0.0-1.0]   # Render with NVIDIA GPU via PRIME
-uv run render.py <image> [output.png] [--strength 0.5]   # Direct invocation (no GPU env vars)
+impressions <image> [output.png] [--strength 0.0-1.0]   # Render (auto-selects best GPU)
+uv tool install -e .                                      # Install in dev/editable mode
 uv add <package>                                          # Add a dependency
 ```
 
 `--strength` controls the effect blend: 0.0 = original image, 1.0 = full effect (default).
+
+Input/output format is auto-detected by extension: `.bin` uses raw binary format (8-byte header + RGB bytes), everything else uses PIL (PNG, JPEG, PPM, etc.).
 
 There are no tests. Verification is visual — inspect `output.png` after rendering.
 
@@ -22,7 +24,7 @@ There are no tests. Verification is visual — inspect `output.png` after render
 
 ### Render Pipeline (`render.py`)
 
-Headless ModernGL renderer that compiles `shader.frag` three times with different `#define`s to create a multi-pass FBO pipeline:
+Simple `render()` function that compiles `shader.frag` three times with different `#define`s. Uses 3-component (RGB) input textures. Multi-pass FBO pipeline:
 
 1. **Pass 0 (`#define BUFFER_0`)** → FBO0 (float32): Structure tensor — computes per-pixel edge orientation (cos/sin of angle) and anisotropy from luminance gradients.
 2. **Pass 1 (`#define BUFFER_1`)** → FBO1 (float32): Anisotropic Kuwahara filter — edge-aware smoothing using 8-sector elliptical sampling. Reads `u_tex0` (input image) + `u_buffer0` (orientation from Pass 0).
@@ -36,9 +38,9 @@ Single GLSL file with `#ifdef BUFFER_0` / `#elif defined(BUFFER_1)` / `#else` se
 
 Key uniforms: `u_tex0` (input image), `u_buffer0`/`u_buffer1` (intermediate FBOs), `u_tex0Resolution`, `u_resolution`, `u_strength`.
 
-### GPU Selection (`render.sh`)
+### GPU Selection (`render.py`)
 
-Sets `__NV_PRIME_RENDER_OFFLOAD=1` and `__GLX_VENDOR_LIBRARY_NAME=nvidia` to force rendering on the NVIDIA discrete GPU. The AMD integrated GPU crashes on large images due to the heavy Kuwahara filter (RADIUS=20, 8 sectors).
+`create_context()` enumerates EGL devices and picks the most capable GPU (prefers discrete NVIDIA > discrete AMD > integrated). No environment variables needed.
 
 ## Working with the Shader
 
