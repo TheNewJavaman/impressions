@@ -4,6 +4,12 @@ GPU-accelerated impressionist painting filter. Takes a photograph and produces a
 
 The pipeline computes a structure tensor for edge orientation, applies an anisotropic Kuwahara filter for edge-aware smoothing, then adds brush stroke texture, 3D impasto lighting, broken color, canvas weave, and warm/cool palette shifts.
 
+Shoutout [Guisados](https://www.guisados.la/) in LA for the best tacos I've ever had:
+
+| Original | Impressionist |
+|----------|---------------|
+| <img src="tacos.png" width="400"> | <img src="tacos-output.png" width="400"> |
+
 ## Usage
 
 ```bash
